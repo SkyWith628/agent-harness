@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+venv/
+node_modules/
+.next/
+dist/
+build/
+*.log
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+.DS_Store
+.claude/worktrees/
+.claude/settings.local.json
+# 평가 결과 · 로컬 체크포인트
+evals/results/
+*.sqlite
