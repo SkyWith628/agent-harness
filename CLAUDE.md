@@ -42,5 +42,5 @@ uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/r
 - persona-ize는 공모전(2026-12) 중 — 그 레포는 건드리지 않는다
 
 ## 현재 단계
-- 지금: M1~M3 구현·통합 완료 (테스트 180, 두 사례 평가 CSV)
-- 다음: M4 비교 표·README(portfolio) / 실모델 어댑터(Anthropic·Gemini) / Pending.reasons 계약 검토 / 실제 sqlite 재개·postgres
+- 지금: M1~M4 완료 (테스트 185, 평가 CSV, README·데모 `python -m examples.cs_reply.demo`)
+- 다음: GitHub 원격·공개 여부 결정 → 프로필 대표 프로젝트 / 실모델 어댑터(Anthropic·Gemini) / 첨삭 말투 검증기 / postgres 실검증
