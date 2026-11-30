@@ -10,25 +10,11 @@ import importlib
 import inspect
 from typing import Any
 
-import pytest
-
 from examples.rewrite.domain import RewriteInput, RewriteOutput
 from examples.rewrite.eval import ADAPTER
 from examples.rewrite.model import SimulatedRewriteModel
 from examples.rewrite.spec import SPEC, RewriteDeps
 from harness import Harness, HarnessResult
-
-
-def _core_ready() -> bool:
-    try:
-        importlib.import_module("harness.testing")
-        Harness(SPEC)
-    except (ImportError, NotImplementedError):
-        return False
-    return True
-
-
-pytestmark = pytest.mark.skipif(not _core_ready(), reason="코어 통합 전")
 
 INP = RewriteInput("12월 5일 오후 3시에 35,000원 보내 줘 ㅋㅋ", "팀장님", "formal")
 

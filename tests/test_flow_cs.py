@@ -13,29 +13,12 @@ from __future__ import annotations
 import inspect
 from typing import Any
 
-import pytest
-
 from examples.cs_reply.domain import HANDOFF_TEXT, CsInput, InMemoryOutbox, Reply
 from examples.cs_reply.eval import ADAPTER, reply_text
 from examples.cs_reply.fixtures import order_store
 from examples.cs_reply.model import SimulatedCsModel
 from examples.cs_reply.spec import SPEC_MEMORY, CsDeps
 from harness import Approve, Edit, HarnessResult, Pending, Reject
-
-
-def _core_ready() -> bool:
-    try:
-        import harness.testing  # noqa: F401
-
-        from harness import Harness
-
-        Harness(SPEC_MEMORY)
-    except (ImportError, NotImplementedError):
-        return False
-    return True
-
-
-pytestmark = pytest.mark.skipif(not _core_ready(), reason="코어 통합 전")
 
 
 def _deps(**probs: float) -> CsDeps:
@@ -97,19 +80,16 @@ async def test_refund_reject_hands_off_without_sending() -> None:
     assert not res.committed and not _outbox(deps).sent
 
 
-async def test_claim_edit_then_approve_sends_edited_text() -> None:
+async def test_claim_edit_passing_validation_sends_edited_text() -> None:
     h, deps = _harness(), _deps()
     assert isinstance(await h.run(CLAIM, deps=deps, thread_id="claim-edit"), Pending)
     edited = Reply(
         "불편을 드려 죄송합니다. 주문 JG-240102 건은 담당자가 사진 확인 후 연락드립니다."
     )
     res = await h.resume("claim-edit", Edit(edited), deps=deps)
-    # Edit은 다시 validate → 다시 승인 대기
-    assert isinstance(res, Pending)
-    assert res.view["reply_preview"] == edited.text[:80]
-    res = await h.resume("claim-edit", Approve(), deps=deps)
+    # Edit은 다시 validate하고, 통과하면 수정 자체를 승인으로 보고 바로 finalize한다 (decisions.md)
     assert isinstance(res, HarnessResult)
-    assert res.status == "ok" and res.edits == 1 and res.committed
+    assert res.status == "ok" and res.edits == 1 and res.committed and res.approved
     assert [m.text for m in _outbox(deps).sent.values()] == [edited.text]
 
 
@@ -118,7 +98,7 @@ async def test_expire_is_reject_timeout() -> None:
     assert isinstance(await h.run(CLAIM, deps=deps, thread_id="claim-expire"), Pending)
     res = await h.expire("claim-expire", deps=deps)
     assert isinstance(res, HarnessResult)
-    assert res.status == "fallback" and res.fail_reason == "rejected:timeout"
+    assert res.status == "fallback" and res.fail_reason == "timeout"
     assert reply_text(res.output) == HANDOFF_TEXT and not _outbox(deps).sent
 
 

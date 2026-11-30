@@ -139,7 +139,10 @@ def fallback(_ctx: CsCtx, _history: list[AttemptRecord[Reply]]) -> Reply:
 
 
 def approval_view(ctx: CsCtx, out: Reply) -> dict[str, Any]:
-    """승인자에게 보일 최소 정보. 문의 본문·고객 정보는 체크포인트에 남기지 않는다."""
+    """승인자에게 보일 최소 정보 — interrupt payload에 문의 본문·고객 정보를 넣지 않는다.
+
+    주의: state(inp·ctx)에는 문의 본문이 있고 persistence="sqlite"라 체크포인트에는 남는다.
+    """
     return {"order_id": ctx.order_id, "category": ctx.category, "reply_preview": out.text[:80]}
 
 

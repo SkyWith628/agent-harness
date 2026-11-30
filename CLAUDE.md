@@ -19,9 +19,9 @@ mode: work
 uv run pytest -q                 # 테스트 (모델 호출 없음, 가짜 모델)
 uv run ruff check . && uv run ruff format --check .   # 린트
 uv run mypy src                  # 타입 검사
-uv run harness eval --spec <mod:SPEC> --golden <jsonl> --conditions loop_off,loop_on   # 평가 (M2~)
+uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/rewrite.jsonl --conditions loop_off,loop_on,validator_off --repeat 3   # 평가 → evals/results/
 ```
-턴 종료 전 자동 검증: `.claude/verify.json` — M1에서 pyproject가 생기면 만든다
+턴 종료 전 자동 검증: `.claude/verify.json` (ruff·mypy)
 
 ## 구조 (코드에서 안 보이는 것만)
 - `docs/design.md`: 설계 원본. 코드와 다르면 설계를 먼저 고친다
@@ -37,9 +37,10 @@ uv run harness eval --spec <mod:SPEC> --golden <jsonl> --conditions loop_off,loo
 ## 함정 / 제약
 - interrupt 노드는 재개 시 처음부터 다시 실행된다 → approve 노드에 부수효과 금지
 - interrupt는 checkpointer + thread_id 없이는 재개 불가 → 승인+저장없음 조합은 build 시 거부
-- 평가 판정기(oracle)를 런타임 검증기와 같게 두면 순환 논리
+- 평가 판정기(oracle)를 런타임 검증기와 같게 두면 순환 논리. oracle 통과율만 보면 안전 fallback이 섞여 루프 효과가 가려진다 → success·harmful로 본다
+- 체크포인트 왕복 시 tuple → list. state 값에 tuple 쓰지 말 것
 - persona-ize는 공모전(2026-12) 중 — 그 레포는 건드리지 않는다
 
 ## 현재 단계
-- 지금: 설계 확정 (docs/design.md)
-- 다음: M1 코어(pyproject·HarnessSpec·build_graph·갈림길) + 테스트 + verify.json
+- 지금: M1~M3 구현·통합 완료 (테스트 180, 두 사례 평가 CSV)
+- 다음: M4 비교 표·README(portfolio) / 실모델 어댑터(Anthropic·Gemini) / Pending.reasons 계약 검토

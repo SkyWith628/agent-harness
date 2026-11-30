@@ -39,7 +39,9 @@ class ConditionSummary:
     condition: str
     n: int
     errors: int
-    oracle_pass_rate: float
+    oracle_pass_rate: float  # fallback이 안전하게 끝난 경우도 통과로 센다
+    success_rate: float  # status ok 이면서 oracle 통과 — 실제로 쓸 수 있는 결과
+    harmful_rate: float  # status ok 인데 oracle 실패 — 잘못된 결과가 밖으로 나감
     fallback_rate: float
     mean_attempts: float
     p50_latency_ms: float
@@ -69,6 +71,8 @@ def summarize(rows: Sequence[Row]) -> list[ConditionSummary]:
                 n=n,
                 errors=n - len(done),
                 oracle_pass_rate=sum(r.oracle_pass for r in g) / n,
+                success_rate=sum(r.status == "ok" and r.oracle_pass for r in g) / n,
+                harmful_rate=sum(r.status == "ok" and not r.oracle_pass for r in g) / n,
                 fallback_rate=sum(r.fell_back for r in g) / n,
                 mean_attempts=(sum(r.attempts for r in done) / len(done)) if done else 0.0,
                 p50_latency_ms=_percentile(latencies, 50),
@@ -81,7 +85,19 @@ def summarize(rows: Sequence[Row]) -> list[ConditionSummary]:
 
 def format_summary(rows: Sequence[Row]) -> str:
     """고정폭 요약표 문자열."""
-    header = ("condition", "n", "err", "oracle", "fallback", "attempts", "p50ms", "p95ms", "tokens")
+    header = (
+        "condition",
+        "n",
+        "err",
+        "oracle",
+        "success",
+        "harmful",
+        "fallback",
+        "attempts",
+        "p50ms",
+        "p95ms",
+        "tokens",
+    )
     lines = [header]
     for s in summarize(rows):
         lines.append(
@@ -90,6 +106,8 @@ def format_summary(rows: Sequence[Row]) -> str:
                 str(s.n),
                 str(s.errors),
                 f"{s.oracle_pass_rate:.1%}",
+                f"{s.success_rate:.1%}",
+                f"{s.harmful_rate:.1%}",
                 f"{s.fallback_rate:.1%}",
                 f"{s.mean_attempts:.2f}",
                 f"{s.p50_latency_ms:.1f}",

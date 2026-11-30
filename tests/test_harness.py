@@ -220,3 +220,37 @@ async def test_none_persistence_ignores_thread_id() -> None:
     h = Harness(make_spec(scripted([GenOutcome.ok("good")]), commit=commit))
     await h.run("hi", deps=None, thread_id="given")
     assert len(keys) == 1 and not keys[0].startswith("given:") and keys[0].endswith(":1")
+
+
+async def test_run_rejects_reused_thread_id() -> None:
+    """같은 thread_id로 run을 다시 부르면 다른 멱등 키로 commit이 중복될 수 있어 거부한다."""
+    from harness import GenOutcome, HarnessSpec, Report
+
+    keys: list[str] = []
+
+    async def prepare(inp: str, deps: None) -> str:
+        return inp
+
+    async def generate(ctx: str, history: list[Any], deps: None) -> GenOutcome[str]:
+        return GenOutcome.ok(ctx.upper())
+
+    async def validate(ctx: str, out: str, deps: None) -> Report:
+        return Report(True)
+
+    async def commit(ctx: str, out: str, key: str, deps: None) -> None:
+        keys.append(key)
+
+    spec: HarnessSpec[str, str, str, None] = HarnessSpec(
+        name="reuse",
+        prepare=prepare,
+        generate=generate,
+        validate=validate,
+        fallback=lambda ctx, h: ctx,
+        commit=commit,
+        persistence="memory",
+    )
+    h = Harness(spec)
+    await h.run("a", deps=None, thread_id="T")
+    with pytest.raises(ValueError, match="이미 사용한 thread_id"):
+        await h.run("a", deps=None, thread_id="T")
+    assert keys == ["T:1"]

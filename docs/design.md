@@ -79,8 +79,10 @@ result = await run(graph, inp, deps=deps, thread_id=...)  # 추적 차단·recur
 - `harness eval --spec pkg:SPEC --golden cases.jsonl --conditions loop_off,loop_on,validator_off --repeat 3`
 - 조건 = spec 덮어쓰기: `loop_off={max_attempts: 1}`, `validator_off={validate: always_pass}`
 - 채점 = 케이스별 독립 `oracle` (런타임 검증기와 분리)
-- 승인 있는 spec은 `auto_approver` 정책으로 대체
-- CSV 열: `case_id, condition, run, attempts, oracle_pass, fell_back, fail_reason, latency_ms, tokens`
+- 승인 있는 spec은 `EvalAdapter.auto_decide`로 대체, 저장은 memory로 강제(승인 없으면 none)
+- CSV 열: `case_id, condition, run, attempts, edits, status, oracle_pass, oracle_reason, fell_back, fail_reason, approved, committed, latency_ms, tokens`
+- 요약 지표: oracle(안전 fallback 포함), **success**(ok ∧ oracle), **harmful**(ok ∧ ¬oracle), fallback, 평균 시도, p50/p95, 토큰
+- seed = sha256(case_id, run) — 같은 케이스·반복이면 조건이 달라도 같은 시뮬레이션
 - 결과는 합성 데이터임을 밝히고 조건 간 비교로만 제시
 
 ## 6. 테스트

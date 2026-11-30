@@ -199,12 +199,17 @@ async def test_summary() -> None:
     assert s["loop_on"].oracle_pass_rate == pytest.approx(2 / 3)
     assert s["loop_off"].fallback_rate == pytest.approx(2 / 3)
     assert s["loop_on"].mean_attempts == pytest.approx(5 / 3)
+    for x in s.values():  # success + harmful = status ok 비율
+        ok = sum(r.status == "ok" for r in rows if r.condition == x.condition) / x.n
+        assert x.success_rate + x.harmful_rate == pytest.approx(ok)
     table = format_summary(rows)
     assert table.splitlines()[0].split() == [
         "condition",
         "n",
         "err",
         "oracle",
+        "success",
+        "harmful",
         "fallback",
         "attempts",
         "p50ms",

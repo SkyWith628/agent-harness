@@ -111,9 +111,18 @@ class Harness[I, C, O, D]:
     # ── 공개 ─────────────────────────────────────────────────
 
     async def run(self, inp: I, *, deps: D, thread_id: str | None = None) -> RunOutcome:
-        """끝나면 HarnessResult, 승인 대기면 Pending. 저장 없는 spec은 thread_id를 무시한다."""
+        """끝나면 HarnessResult, 승인 대기면 Pending. 저장 없는 spec은 thread_id를 무시한다.
+
+        이미 체크포인트가 있는 thread_id는 거부한다(ValueError). 같은 스레드를 처음부터 다시 돌리면
+        attempts가 0부터 다시 세어져 다른 멱등 키로 commit이 한 번 더 나갈 수 있기 때문이다.
+        승인 대기 중인 스레드는 resume/expire로 이어 간다.
+        """
         if self._checkpointer is None or thread_id is None:
             thread_id = uuid.uuid4().hex
+        else:
+            snapshot = await self._graph.aget_state(self._config(thread_id))
+            if snapshot.values:
+                raise ValueError(f"이미 사용한 thread_id다 (재개는 resume/expire): {thread_id}")
         state = initial_state(
             inp,
             thread_id=thread_id,

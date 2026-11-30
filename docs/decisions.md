@@ -23,3 +23,21 @@
 ## 2026-11-30 평가 판정기는 런타임 검증기와 분리
 - 맥락: 같은 검증기로 채점하면 "검증 루프가 실패를 줄였다"가 순환 논리.
 - 결정: 골든셋 케이스마다 독립 `oracle`. 결과는 합성 데이터임을 밝히고 조건 간 비교로만 제시.
+
+## 2026-11-30 사람 수정(Edit) 처리
+- 결정: Edit은 다시 validate한다. 통과하면 수정 자체를 승인으로 보고 바로 finalize(`approved=True`). 실패하면 수정 기회가 남았을 때 다시 approve로, 없으면 fallback `edit_limit`. 검증 실패한 수정본을 Approve해도 fallback `validation_failed`(fail-closed).
+- 대안: 통과한 수정본을 한 번 더 승인받기 → 같은 사람에게 두 번 묻는 셈이라 뺐다.
+
+## 2026-11-30 거절·fallback 결과는 commit하지 않는다
+- 결정: commit은 finalize에서만. Reject·검증 실패·장애로 fallback되면 인계 문구를 결과로 돌려주되 `committed=False`. 인계 건은 담당자 큐로 간다(직구곰 원본의 ESCALATE도 응답 보류).
+- `expire()`의 fail_reason은 `timeout`(`rejected:timeout` 아님).
+
+## 2026-11-30 체크포인트를 거치면 tuple이 list가 된다
+- 맥락: LangGraph 기본 직렬화기는 tuple을 list로 복원한다.
+- 결정: 하네스는 결과를 만들 때 `reasons`를 tuple로 되돌린다. spec의 ctx·output에는 tuple 대신 list를 쓴다 — `assert_spec_contract`가 왕복 불일치를 잡는다.
+
+## 2026-11-30 평가 지표에 success·harmful 추가
+- 맥락: oracle은 안전한 fallback도 통과로 센다. 그래서 첨삭 loop_off(fallback 48%)의 oracle 통과율이 loop_on보다 높게 나와 루프 효과를 가렸다.
+- 결정: `success` = status ok ∧ oracle 통과(쓸 수 있는 결과), `harmful` = status ok ∧ oracle 실패(잘못된 결과가 밖으로 나감)를 함께 본다.
+- 첫 결과(합성, 90행/조건): 첨삭 success 51.1→76.7%, harmful 1.1→4.4% (loop_off→loop_on), validator_off harmful 46.7%. CS success 37.8→64.4%, harmful 0→0%, validator_off harmful 24.4%.
+- 해석: 첨삭 loop_on의 harmful 증가는 검증기가 사실만 보고 말투는 못 보기 때문 — 재시도로 내보낸 출력이 늘수록 oracle만 잡는 말투 실패가 늘어난다. 검증기가 못 보는 실패 유형이 숫자로 드러난 것.
