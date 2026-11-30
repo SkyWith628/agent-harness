@@ -38,9 +38,9 @@ uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/r
 - interrupt 노드는 재개 시 처음부터 다시 실행된다 → approve 노드에 부수효과 금지
 - interrupt는 checkpointer + thread_id 없이는 재개 불가 → 승인+저장없음 조합은 build 시 거부
 - 평가 판정기(oracle)를 런타임 검증기와 같게 두면 순환 논리. oracle 통과율만 보면 안전 fallback이 섞여 루프 효과가 가려진다 → success·harmful로 본다
-- 체크포인트 왕복 시 tuple → list. state 값에 tuple 쓰지 말 것
+- 체크포인트 왕복 시 tuple → list. state 값에 tuple 쓰지 말 것. 사용자 타입은 `serde_types`에 등록(엄격 모드 `LANGGRAPH_STRICT_MSGPACK=true`로도 테스트)
 - persona-ize는 공모전(2026-12) 중 — 그 레포는 건드리지 않는다
 
 ## 현재 단계
 - 지금: M1~M3 구현·통합 완료 (테스트 180, 두 사례 평가 CSV)
-- 다음: M4 비교 표·README(portfolio) / 실모델 어댑터(Anthropic·Gemini) / Pending.reasons 계약 검토
+- 다음: M4 비교 표·README(portfolio) / 실모델 어댑터(Anthropic·Gemini) / Pending.reasons 계약 검토 / 실제 sqlite 재개·postgres

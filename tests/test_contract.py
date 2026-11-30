@@ -49,6 +49,7 @@ def good_spec(**kw: Any) -> HarnessSpec[str, Ctx, Draft, Any]:
         "generate": scripted([GenOutcome.ok(Draft("ok 답"))]),
         "validate": validate,
         "fallback": fallback,
+        "serde_types": (Ctx, Draft, TupleCtx),
     }
     fields.update(kw)
     return HarnessSpec(name="good", **fields)
@@ -150,4 +151,11 @@ async def test_contract_reports_run_exception() -> None:
 
     spec = good_spec(generate=bad_validate_gen)
     with pytest.raises(AssertionError, match="실행 중 예외"):
+        await assert_spec_contract(spec, inp="q", deps=None)
+
+
+async def test_contract_flags_unregistered_type() -> None:
+    """serde_types에 없는 사용자 타입은 엄격 모드에서 dict로 돌아온다 → 등록하라고 알려 준다."""
+    spec = good_spec(serde_types=(Draft,))  # Ctx 빠짐
+    with pytest.raises(AssertionError, match="serde_types"):
         await assert_spec_contract(spec, inp="q", deps=None)

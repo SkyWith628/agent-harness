@@ -118,4 +118,5 @@ SPEC: HarnessSpec[RewriteInput, RewriteCtx, RewriteOutput, RewriteDeps] = Harnes
     tracing="off",
     max_attempts=2,  # 재생성 1회 (원본과 같다)
     redact=redact,
+    serde_types=(RewriteInput, RewriteCtx, RewriteOutput),
 )

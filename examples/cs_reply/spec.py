@@ -175,6 +175,7 @@ SPEC: HarnessSpec[CsInput, CsCtx, Reply, CsDeps] = HarnessSpec(
     tracing="on",
     max_attempts=2,
     max_edits=2,
+    serde_types=(CsInput, CsCtx, Reply),
 )
 
 # 테스트·데모·평가용 (checkpointer를 따로 만들 필요 없음)

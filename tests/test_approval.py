@@ -211,3 +211,70 @@ async def test_retry_then_approve_uses_attempt_in_key() -> None:
     await pending(h)
     await h.resume("th", Approve(), deps=None)
     assert c.commits == ["th:2|good 2"]
+
+
+# ── commit 실패 후 재시도 ────────────────────────────────────
+
+
+async def test_retry_commit_after_commit_failure() -> None:
+    """commit 예외로 finalize에 멈춘 스레드를 같은 멱등 키로 다시 commit한다."""
+    from harness import ApprovalPolicy, GenOutcome, HarnessSpec, Report
+
+    calls: list[str] = []
+    fail = {"left": 1}
+
+    async def prepare(inp: str, _d: None) -> str:
+        return inp
+
+    async def generate(ctx: str, _h: list[Any], _d: None) -> GenOutcome[str]:
+        return GenOutcome.ok(ctx)
+
+    async def validate(_c: str, _o: str, _d: None) -> Report:
+        return Report(True)
+
+    async def commit(_c: str, _o: str, key: str, _d: None) -> None:
+        calls.append(key)
+        if fail["left"]:
+            fail["left"] -= 1
+            raise RuntimeError("발송 서버 오류")
+
+    spec: HarnessSpec[str, str, str, None] = HarnessSpec(
+        name="retry",
+        prepare=prepare,
+        generate=generate,
+        validate=validate,
+        fallback=lambda c, h: c,
+        commit=commit,
+        approval=ApprovalPolicy(view=lambda c, o: {"preview": o}),
+        persistence="memory",
+    )
+    h = Harness(spec)
+    assert isinstance(await h.run("답", deps=None, thread_id="R"), Pending)
+    with pytest.raises(RuntimeError):
+        await h.resume("R", Approve(), deps=None)
+    with pytest.raises(ValueError):  # 승인 대기가 아니므로 resume/expire는 거부
+        await h.expire("R", deps=None)
+    res = await h.retry_commit("R", deps=None)
+    assert isinstance(res, HarnessResult) and res.committed and res.status == "ok"
+    assert calls == ["R:1", "R:1"]  # 같은 키로 재시도
+    with pytest.raises(ValueError, match="재시도 대상"):  # 이미 끝난 스레드
+        await h.retry_commit("R", deps=None)
+
+
+async def test_retry_commit_requires_persistence() -> None:
+    from harness import ConfigError, GenOutcome, HarnessSpec, Report
+
+    async def prepare(inp: str, _d: None) -> str:
+        return inp
+
+    async def generate(ctx: str, _h: list[Any], _d: None) -> GenOutcome[str]:
+        return GenOutcome.ok(ctx)
+
+    async def validate(_c: str, _o: str, _d: None) -> Report:
+        return Report(True)
+
+    spec: HarnessSpec[str, str, str, None] = HarnessSpec(
+        name="none", prepare=prepare, generate=generate, validate=validate, fallback=lambda c, h: c
+    )
+    with pytest.raises(ConfigError):
+        await Harness(spec).retry_commit("x", deps=None)

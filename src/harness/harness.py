@@ -16,6 +16,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from harness import approval as approval_mod
+from harness import serde as serde_mod
 from harness.graph import HarnessContext, build_graph, initial_state, recursion_limit
 from harness.spec import (
     ConfigError,
@@ -67,10 +68,11 @@ class Harness[I, C, O, D]:
         saver: BaseCheckpointSaver[Any] | None
         if spec.persistence == "none":
             saver = None  # 저장 없음: 넘겨받은 checkpointer도 쓰지 않는다 (개인정보 모드)
-        elif spec.persistence == "memory":
-            saver = checkpointer if checkpointer is not None else InMemorySaver()
+        elif spec.persistence == "memory" and checkpointer is None:
+            saver = InMemorySaver(serde=serde_mod.make_serde(spec))
         else:
-            saver = checkpointer
+            assert checkpointer is not None  # check_config가 보장
+            saver = serde_mod.apply(checkpointer, spec)
         self._checkpointer = saver
         self._recursion_limit = recursion_limit(spec.max_attempts, spec.max_edits)
         self._graph: CompiledStateGraph[Any, Any, Any, Any] = build_graph(spec, checkpointer=saver)
@@ -141,6 +143,21 @@ class Harness[I, C, O, D]:
             timeout=True,
         )
         return await self._resume(thread_id, payload, deps)
+
+    async def retry_commit(self, thread_id: str, *, deps: D) -> RunOutcome:
+        """commit에서 예외가 나 finalize에 멈춘 스레드를 다시 commit한다.
+
+        멱등 키는 `{thread_id}:{attempts}`로 처음과 같다. 그래서 첫 시도가 실제로는 나갔는데
+        예외만 났더라도, 키로 중복 제거하는 commit이면 두 번 나가지 않는다.
+        저장 없는 spec은 상태가 남지 않아 재시도할 수 없다(ConfigError).
+        그 경우 commit 예외는 run/resume 호출자에게 그대로 간다.
+        """
+        if self._checkpointer is None:
+            raise ConfigError("persistence='none'인 spec은 commit을 재시도할 수 없다")
+        snapshot = await self._graph.aget_state(self._config(thread_id))
+        if tuple(snapshot.next) != ("finalize",) or snapshot.interrupts:
+            raise ValueError(f"commit 재시도 대상이 아니다 (finalize에 멈춘 스레드만): {thread_id}")
+        return await self._invoke(None, thread_id, deps)
 
     async def _resume(
         self, thread_id: str, payload: approval_mod.ResumePayload, deps: D

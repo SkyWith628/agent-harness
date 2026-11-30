@@ -15,6 +15,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from harness.harness import Harness, check_config
+from harness.serde import make_serde
 from harness.spec import (
     Approve,
     AttemptRecord,
@@ -71,6 +72,7 @@ def _roundtrip(serde: JsonPlusSerializer, label: str, value: Any) -> None:
     if restored != value:
         raise AssertionError(
             f"{label}이(가) 직렬화 왕복 후 달라졌다: {value!r} → {restored!r}. "
+            "dict로 돌아왔다면 그 타입을 spec.serde_types에 등록하라. "
             "체크포인터는 tuple을 list로 되돌려 주므로 필드는 list를 쓰고, 모듈 최상위에 정의한 "
             "dataclass인지, __eq__가 값 비교인지 확인하라"
         )
@@ -87,7 +89,7 @@ async def assert_spec_contract(
 
     1. 설정 조합: Harness가 받아 주는 조합인가 (sqlite/postgres는 메모리 저장소로 대신 검사)
     2. 실행: 끝나거나 Pending → `approve` 결정으로 재개해 결과까지 간다
-    3. 직렬화: ctx와 output이 체크포인터 직렬화기(JsonPlusSerializer)로 왕복된다
+    3. 직렬화: inp·ctx·output이 허용 목록 직렬화기로 왕복된다 (빠진 타입은 spec.serde_types에)
     4. fallback: 빈 기록으로 불러도 예외가 없다
     """
     # 1. 설정 조합
@@ -120,7 +122,9 @@ async def assert_spec_contract(
         raise AssertionError(f"spec {spec.name!r}: 알 수 없는 status {outcome.status!r}")
 
     # 3. 직렬화 왕복
-    serde = JsonPlusSerializer()
+    # 엄격 모드와 같은 조건: 하네스 타입 + spec.serde_types만 복원한다
+    serde = make_serde(spec)
+    _roundtrip(serde, "입력(inp)", inp)
     ctx = await spec.prepare(inp, deps)
     _roundtrip(serde, "prepare 컨텍스트(ctx)", ctx)
     _roundtrip(serde, "출력(output)", outcome.output)

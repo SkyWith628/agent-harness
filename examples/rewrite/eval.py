@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from examples.rewrite.domain import FORMALITIES, Formality, RewriteInput
+from examples.rewrite.domain import FORMALITIES, Formality, RewriteInput, RewriteOutput
 from examples.rewrite.model import SimulatedRewriteModel
 from examples.rewrite.spec import SPEC, RewriteDeps
 from harness.spec import Approve, Decision, HarnessResult, HarnessSpec
@@ -24,10 +24,10 @@ P_TONE_SLIP = 0.1
 
 
 def _text(output: Any) -> str:
-    """출력 본문. dataclass든 직렬화 왕복된 dict든 받는다."""
-    if isinstance(output, dict):
-        return str(output.get("text", ""))
-    return str(getattr(output, "text", ""))
+    """출력 본문. dict로 왔다면 serde_types 등록이 빠진 것이라 숨기지 않고 실패시킨다."""
+    if not isinstance(output, RewriteOutput):
+        raise TypeError(f"RewriteOutput이 아니다: {type(output).__name__} (serde_types 확인)")
+    return output.text
 
 
 class RewriteEvalAdapter:

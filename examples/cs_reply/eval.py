@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from examples.cs_reply.domain import HANDOFF_TEXT, CsInput, InMemoryOutbox
+from examples.cs_reply.domain import HANDOFF_TEXT, CsInput, InMemoryOutbox, Reply
 from examples.cs_reply.fixtures import order_store
 from examples.cs_reply.model import SimulatedCsModel
 from examples.cs_reply.spec import SPEC_MEMORY, CsDeps
@@ -21,10 +21,10 @@ GOLDEN_PATH = Path(__file__).resolve().parents[2] / "evals" / "golden" / "cs_rep
 
 
 def reply_text(output: Any) -> str:
-    """Reply 또는 (체크포인트 왕복 후) dict 모두 받는다."""
-    if isinstance(output, dict):
-        return str(output.get("text", ""))
-    return str(getattr(output, "text", ""))
+    """Reply 본문. dict로 왔다면 serde_types 등록이 빠진 것이라 숨기지 않고 실패시킨다."""
+    if not isinstance(output, Reply):
+        raise TypeError(f"Reply가 아니다: {type(output).__name__} (serde_types 확인)")
+    return output.text
 
 
 class CsEvalAdapter:

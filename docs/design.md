@@ -41,10 +41,14 @@ class HarnessSpec(Generic[I, C, O]):
     max_attempts: int = 2
     max_edits: int = 2
     redact: Callable[[O], object] | None = None
+    serde_types: tuple[type, ...] = ()  # 체크포인트 직렬화 허용 목록
 
 
-graph = build_graph(spec)  # 잘못된 조합은 ConfigError
-result = await run(graph, inp, deps=deps, thread_id=...)  # 추적 차단·recursion_limit 계산
+h = Harness(spec)  # 잘못된 조합은 ConfigError
+result = await h.run(inp, deps=deps, thread_id=...)  # HarnessResult | Pending. 쓴 thread_id는 거부
+await h.resume(tid, Approve() | Reject(r) | Edit(o), deps=deps)
+await h.expire(tid, deps=deps)  # fail_reason="timeout"
+await h.retry_commit(tid, deps=deps)  # commit 예외로 멈춘 스레드, 같은 멱등 키
 ```
 
 | 자리 | Persona_ize (첨삭) | 직구곰 (CS 응대) |

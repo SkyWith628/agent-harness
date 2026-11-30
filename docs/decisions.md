@@ -41,3 +41,14 @@
 - 결정: `success` = status ok ∧ oracle 통과(쓸 수 있는 결과), `harmful` = status ok ∧ oracle 실패(잘못된 결과가 밖으로 나감)를 함께 본다.
 - 첫 결과(합성, 90행/조건): 첨삭 success 51.1→76.7%, harmful 1.1→4.4% (loop_off→loop_on), validator_off harmful 46.7%. CS success 37.8→64.4%, harmful 0→0%, validator_off harmful 24.4%.
 - 해석: 첨삭 loop_on의 harmful 증가는 검증기가 사실만 보고 말투는 못 보기 때문 — 재시도로 내보낸 출력이 늘수록 oracle만 잡는 말투 실패가 늘어난다. 검증기가 못 보는 실패 유형이 숫자로 드러난 것.
+
+## 2026-11-30 commit 실패는 retry_commit으로 이어 간다
+- 맥락: commit이 예외를 던지면 스레드가 finalize에 멈추고, resume/expire는 승인 대기가 아니라며 거부해 복구할 길이 없었다(리뷰 Warning).
+- 결정: `Harness.retry_commit(thread_id)` — finalize에 멈춘 스레드만 다시 돌린다. 키는 처음과 같은 `{thread_id}:{attempts}`. 저장 없는 spec은 상태가 없어 ConfigError, 예외는 run/resume 호출자에게 그대로 간다.
+- 계약: commit은 키로 중복 제거해야 한다(재시도·동시 resume에서 같은 키로 다시 불릴 수 있다). spec.py 주석에 명시.
+
+## 2026-11-30 체크포인트 직렬화는 허용 목록으로
+- 맥락: `LANGGRAPH_STRICT_MSGPACK=true`면 등록 안 된 dataclass가 dict로 복원돼 재개가 깨졌다(테스트 16건). 기본 모드도 "향후 차단" 경고.
+- 결정: `HarnessSpec.serde_types`에 사용자 타입을 등록한다. 내부 InMemorySaver는 하네스 타입 + serde_types만 복원하는 직렬화기로 만들고, 넘겨받은 checkpointer에는 `with_allowlist`로 더한다. `assert_spec_contract`도 같은 직렬화기로 inp·ctx·output을 왕복해 빠진 타입을 잡는다.
+- 한계: 넘겨받은 checkpointer(sqlite 등)가 기본(허용) 모드면 allowlist가 적용되지 않아 경고는 남는다 — 엄격 모드에서만 강제된다.
+- 예제의 "dict도 받는" 우회 분기는 문제를 숨겨서 지우고 TypeError로 바꿨다.

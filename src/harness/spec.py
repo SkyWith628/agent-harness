@@ -119,13 +119,17 @@ class HarnessSpec[I, C, O, D]:
     generate: Callable[[C, list[AttemptRecord[O]], D], Awaitable[GenOutcome[O]]]
     validate: Callable[[C, O, D], Awaitable[Report]]
     fallback: Callable[[C, list[AttemptRecord[O]]], O]  # 예외를 던지면 안 된다
-    commit: Callable[[C, O, str, D], Awaitable[None]] | None = None  # (ctx, output, 멱등키, deps)
+    # (ctx, output, 멱등키, deps). 키로 중복 제거하는 것은 commit 구현의 의무다
+    # (재개·retry_commit·동시 resume 시 같은 키로 다시 불릴 수 있다)
+    commit: Callable[[C, O, str, D], Awaitable[None]] | None = None
     approval: ApprovalPolicy[C, O] | None = None
     persistence: Persistence = "none"
     tracing: Tracing = "off"
     max_attempts: int = 2  # 모델 생성 최대 횟수 (재생성 = max_attempts - 1)
     max_edits: int = 2  # 사람 수정 최대 횟수
-    redact: Callable[[O], Any] | None = None  # trace에 본문 대신 남길 값
+    redact: Callable[[O], Any] | None = None  # trace에 본문 대신 남길 값 (history에도 이 값이 간다)
+    # 체크포인트에 들어가는 사용자 타입(I·C·O와 그 안의 dataclass). 엄격 직렬화 허용 목록에 등록된다
+    serde_types: tuple[type, ...] = ()
 
 
 async def always_pass(_ctx: Any, _out: Any, _deps: Any) -> Report:
