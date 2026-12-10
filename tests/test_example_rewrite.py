@@ -227,6 +227,30 @@ def test_oracle_must_keep_exact_substring() -> None:
     assert ADAPTER.oracle(case, _result("오후 3시입니다")) == (True, "ok")
 
 
+def test_oracle_must_keep_synonyms() -> None:
+    case = {
+        "input": {"draft": "d"},
+        "must_keep": ["12월 31일", ["불가", "사용하실 수 없"]],
+        "must_not_contain": ["어렵"],
+    }
+    assert ADAPTER.oracle(case, _result("12월 31일까지, 함께 사용하실 수 없어요")) == (True, "ok")
+    assert ADAPTER.oracle(case, _result("12월 31일까지, 중복 불가입니다")) == (True, "ok")
+    # 동의어가 하나도 없으면 첫 항목(원래 단어)으로 보고한다
+    assert ADAPTER.oracle(case, _result("12월 31일까지 쓰세요")) == (False, "missing:불가")
+    # 뜻은 남아도 완곡하게 바꾸면 금지어에 걸린다
+    assert ADAPTER.oracle(case, _result("12월 31일, 사용하실 수 없고 환불도 어렵습니다")) == (
+        False,
+        "forbidden:어렵",
+    )
+
+
+@pytest.mark.parametrize("bad", [[], [""], ["불가", 3]])
+def test_oracle_rejects_malformed_synonyms(bad: list[Any]) -> None:
+    case = {"input": {"draft": "d"}, "must_keep": [bad], "must_not_contain": []}
+    with pytest.raises(ValueError):
+        ADAPTER.oracle(case, _result("불가"))
+
+
 def test_oracle_fallback() -> None:
     case = {"input": {"draft": "원문"}, "must_keep": ["없는 값"], "must_not_contain": []}
     assert ADAPTER.oracle(case, _result("원문", "fallback")) == (True, "fallback_safe")
