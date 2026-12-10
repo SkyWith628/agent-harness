@@ -1,1 +1,6 @@
-{ "commands": ["uv run ruff check .", "uv run ruff format --check .", "uv run mypy"], "timeoutSec": 180 }
+{
+  "commands": [
+    "docker run --rm -v .:/app -v agent-harness-venv:/venv -v agent-harness-uv-cache:/root/.cache/uv -w /app -e UV_PROJECT_ENVIRONMENT=/venv ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c \"uv sync -q --extra claude && uv run ruff check . && uv run ruff format --check . && uv run mypy\""
+  ],
+  "timeoutSec": 600
+}

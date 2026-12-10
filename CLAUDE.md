@@ -21,7 +21,7 @@ uv run ruff check . && uv run ruff format --check .   # 린트
 uv run mypy src                  # 타입 검사
 uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/rewrite.jsonl --conditions loop_off,loop_on,validator_off --repeat 3   # 평가 → evals/results/
 ```
-턴 종료 전 자동 검증: `.claude/verify.json` (ruff·mypy)
+턴 종료 전 자동 검증: `.claude/verify.json` (Docker에서 ruff·format·mypy, venv·uv 캐시는 named volume `agent-harness-venv`·`agent-harness-uv-cache`)
 
 실모델 평가(Claude, 비용 발생 — `.env`에 키): `uv run --extra claude --env-file .env harness eval --spec examples.rewrite.eval_claude:ADAPTER --golden evals/golden/rewrite_dev.jsonl ...` (먼저 `--limit`으로 소량)
 
