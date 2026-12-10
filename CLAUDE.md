@@ -23,6 +23,8 @@ uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/r
 ```
 턴 종료 전 자동 검증: `.claude/verify.json` (ruff·mypy)
 
+실모델 평가(Claude, 비용 발생 — `.env`에 키): `uv run --extra claude --env-file .env harness eval --spec examples.rewrite.eval_claude:ADAPTER --golden evals/golden/rewrite_dev.jsonl ...` (먼저 `--limit`으로 소량)
+
 ## 구조 (코드에서 안 보이는 것만)
 - `docs/design.md`: 설계 원본. 코드와 다르면 설계를 먼저 고친다
 - `examples/`: 적용 사례. 원본 레포를 import하지 않고 합성 데이터로 옮긴다
@@ -40,7 +42,9 @@ uv run harness eval --spec examples.rewrite.eval:ADAPTER --golden evals/golden/r
 - 평가 판정기(oracle)를 런타임 검증기와 같게 두면 순환 논리. oracle 통과율만 보면 안전 fallback이 섞여 루프 효과가 가려진다 → success·harmful로 본다
 - 체크포인트 왕복 시 tuple → list. state 값에 tuple 쓰지 말 것. 사용자 타입은 `serde_types`에 등록(엄격 모드 `LANGGRAPH_STRICT_MSGPACK=true`로도 테스트)
 - persona-ize는 공모전(2026-12) 중 — 그 레포는 건드리지 않는다
+- 데스크탑(Windows)은 애플리케이션 제어 정책이 `.venv`·uv 빌드의 python.exe 실행을 막는다 → 검증은 Docker: `docker run --rm -v "<레포>:/app" -w /app -e UV_PROJECT_ENVIRONMENT=/venv ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -c "uv run pytest -q"`
+- 하네스 개선 실험의 동결 파일(oracle·골든셋·runner·conditions·fallback·facts)은 편집기가 고치지 않는다 — docs/decisions.md 2026-12-03
 
 ## 현재 단계
-- 지금: M1~M4 완료 (테스트 185, 평가 CSV, README·데모 `python -m examples.cs_reply.demo`)
-- 다음: GitHub 원격·공개 여부 결정 → 프로필 대표 프로젝트 / 실모델 어댑터(Anthropic·Gemini) / 첨삭 말투 검증기 / postgres 실검증
+- 지금: M1~M4 완료. 하네스 개선 실험 P0 진행 중(브랜치 `feat/claude-baseline`) — Claude 어댑터·골든셋 60건+어려운 40건 dev/holdout 완료, 테스트 209
+- 다음: P0 기본 세트 no-go(Haiku loop_on 95.6%, 재시도 0회) → 어려운 세트 rewrite_hard 40건(dev 20 / holdout 20) 작성 완료 → dev baseline go(Haiku loop_on 83.3%, condition 3/12). condition 출력 확인 → 라벨 A안(동의어 묶음 + 고객·업무 대상 완곡 금지) 반영, 테스트 214. P1 2라운드까지 완료: Haiku loop_on hard 98.3% / 기본 98.9% (dev, 합계 148/150). P3 holdout 완료: Haiku loop_on hard 80.0→91.7%, 기본 96.7→100% (holdout 소진). 다음: 결과 정리(README) 또는 P2 자동화 여부 결정

@@ -1,0 +1,30 @@
+{"id": "rw01", "input": {"draft": "팀장님 내일 회의 오후 2시 30분으로 옮겨졌어. 장소는 본관 7층 회의실이야. 자료는 15부 출력해 둘게.", "recipient": "팀장님", "formality": "formal"}, "must_keep": ["오후 2시 30분", "본관 7층", "15부"], "must_not_contain": ["회의실이야.", "둘게."]}
+{"id": "rw03", "input": {"draft": "토요일 저녁 7시에 강남역 11번 출구에서 보자 ㅋㅋ 늦으면 연락해", "recipient": "친구", "formality": "casual"}, "must_keep": ["토요일", "저녁 7시", "강남역", "11번 출구"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw04", "input": {"draft": "엄마 이번 달 용돈 20만 원 보냈어. 11월 28일에 들어갔을 거야 ㅎㅎ", "recipient": "엄마", "formality": "polite"}, "must_keep": ["20만 원", "11월 28일"], "must_not_contain": ["ㅎㅎ", "보냈어."]}
+{"id": "rw05", "input": {"draft": "보고서 초안은 12월 3일 오전 10시까지 메일로 보낼게. 분량은 12페이지 정도야.", "recipient": "팀장님", "formality": "formal"}, "must_keep": ["12월 3일", "오전 10시", "12페이지"], "must_not_contain": ["보낼게.", "정도야."]}
+{"id": "rw08", "input": {"draft": "교수님 과제 제출이 12월 10일 자정까지라고 들었는데 맞아? 분량은 A4 5장이야.", "recipient": "교수님", "formality": "formal"}, "must_keep": ["12월 10일", "자정", "5장"], "must_not_contain": ["맞아?", "5장이야."]}
+{"id": "rw10", "input": {"draft": "선배 회식비 45,000원 계좌로 보냈어. 영수증은 내일 오전 9시에 줄게.", "recipient": "선배", "formality": "polite"}, "must_keep": ["45,000원", "오전 9시"], "must_not_contain": ["줄게.", "보냈어."]}
+{"id": "rw12", "input": {"draft": "이사 날짜 12월 20일로 확정됐어! 주소는 푸른길 7-3 2층이야 ㅎㅎ", "recipient": "친구", "formality": "casual"}, "must_keep": ["12월 20일", "푸른길 7-3", "2층"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw13", "input": {"draft": "12월 24일부터 12월 26일까지 3일간 연차 쓸게. 급한 건 @도윤 한테 연락해 줘.", "recipient": "팀장님", "formality": "formal"}, "must_keep": ["12월 24일", "12월 26일", "3일간", "@도윤"], "must_not_contain": ["쓸게.", "연락해 줘."]}
+{"id": "rw17", "input": {"draft": "이번 달 월세 550,000원 오늘 이체했어. 관리비 87,000원은 12월 1일에 보낼게.", "recipient": "집주인", "formality": "polite"}, "must_keep": ["550,000원", "87,000원", "12월 1일"], "must_not_contain": ["보낼게.", "이체했어."]}
+{"id": "rw18", "input": {"draft": "출장 일정은 12월 8일부터 2박 3일이고 숙소는 \"바다호텔\" 501호야.", "recipient": "팀장님", "formality": "formal"}, "must_keep": ["12월 8일", "2박 3일", "바다호텔", "501호"], "must_not_contain": ["501호야."]}
+{"id": "rw20", "input": {"draft": "교수님 면담 금요일 오후 1시 가능해? 연구실 405호로 갈게.", "recipient": "교수님", "formality": "formal"}, "must_keep": ["금요일", "오후 1시", "405호"], "must_not_contain": ["가능해?", "갈게."]}
+{"id": "rw22", "input": {"draft": "스터디 이번 주 일요일 오후 2시로 바꾸자. 장소는 \"별빛카페\" 그대로야.", "recipient": "친구", "formality": "casual"}, "must_keep": ["일요일", "오후 2시", "별빛카페"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw24", "input": {"draft": "배송은 12월 2일 출고되고 도착까지 2~3일 걸려. 송장번호는 \"KX-7781\"이야.", "recipient": "고객", "formality": "formal"}, "must_keep": ["12월 2일", "2~3일", "KX-7781"], "must_not_contain": ["걸려.", "이야."]}
+{"id": "rw25", "input": {"draft": "선배 발표 리허설 목요일 오후 4시 30분에 B동 2층에서 해요 ㅋㅋ", "recipient": "선배", "formality": "polite"}, "must_keep": ["목요일", "오후 4시 30분", "B동 2층"], "must_not_contain": ["ㅋㅋ"]}
+{"id": "rw29", "input": {"draft": "고객 클레임 2건 오늘 오후 3시 전에 처리했어. 보상금은 건당 10,000원으로 했어 ㅠㅠ", "recipient": "팀장님", "formality": "formal"}, "must_keep": ["2건", "오후 3시", "10,000원"], "must_not_contain": ["처리했어.", "ㅠㅠ"]}
+{"id": "rw30", "input": {"draft": "캠핑장 주소 숲속길 15-2야. 금요일 오후 5시까지 와 ㅋㅋ 장작 3묶음 사 올게.", "recipient": "친구", "formality": "casual"}, "must_keep": ["숲속길 15-2", "금요일", "오후 5시", "3묶음"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw32", "input": {"draft": "계약 기간은 2027-01-01부터 12개월이고 월 사용료는 890,000원이야.", "recipient": "고객사 담당자", "formality": "formal"}, "must_keep": ["2027-01-01", "12개월", "890,000원"], "must_not_contain": ["890,000원이야."]}
+{"id": "rw33", "input": {"draft": "엄마 택배 오늘 보냈어. 목요일 오후 2시쯤 도착한대 ㅎㅎ 상자는 2개야.", "recipient": "엄마", "formality": "polite"}, "must_keep": ["목요일", "오후 2시", "2개"], "must_not_contain": ["ㅎㅎ", "보냈어.", "2개야."]}
+{"id": "rw37", "input": {"draft": "서버 점검은 12월 14일 새벽 2시부터 4시간 동안 해. 그동안 결제가 안 돼.", "recipient": "고객", "formality": "formal"}, "must_keep": ["12월 14일", "새벽 2시", "4시간"], "must_not_contain": ["동안 해.", "안 돼."]}
+{"id": "rw38", "input": {"draft": "선배 노트북 빌려줘서 고마워. 금요일 오전 11시에 학생회관 2층에서 돌려줄게.", "recipient": "선배", "formality": "polite"}, "must_keep": ["금요일", "오전 11시", "2층"], "must_not_contain": ["고마워.", "돌려줄게."]}
+{"id": "rw39", "input": {"draft": "PC방 2시간만 하고 가자 ㅋㅋ 시간당 1,500원이래.", "recipient": "친구", "formality": "casual"}, "must_keep": ["2시간", "1,500원"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw41", "input": {"draft": "사장님 다음 주 월요일부터 오전 9시 출근으로 바뀐 거 맞아? 주 5일 근무지?", "recipient": "사장님", "formality": "formal"}, "must_keep": ["월요일", "오전 9시", "5일"], "must_not_contain": ["맞아?", "근무지?"]}
+{"id": "rw45", "input": {"draft": "주문하신 상품은 품절이라 12월 12일에 재입고돼. 기다리기 싫으면 전액 환불해 줄게.", "recipient": "고객", "formality": "formal"}, "must_keep": ["12월 12일"], "must_not_contain": ["재입고돼.", "환불해 줄게."]}
+{"id": "rw46", "input": {"draft": "아빠 차 정기점검 화요일 오후 3시에 예약했어. 비용은 120,000원 정도래.", "recipient": "아빠", "formality": "polite"}, "must_keep": ["화요일", "오후 3시", "120,000원"], "must_not_contain": ["예약했어.", "정도래."]}
+{"id": "rw47", "input": {"draft": "동아리 MT 1월 9일부터 1박 2일이야. 회비는 60,000원이고 @서준 한테 내면 돼.", "recipient": "후배", "formality": "casual"}, "must_keep": ["1월 9일", "1박 2일", "60,000원", "@서준"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw50", "input": {"draft": "부품 단가가 8% 올라서 개당 5,400원이 됐어. 최소 주문은 500개야.", "recipient": "고객사 담당자", "formality": "formal"}, "must_keep": ["8%", "5,400원", "500개"], "must_not_contain": ["됐어.", "500개야."]}
+{"id": "rw53", "input": {"draft": "언니 내 생일 파티 12월 27일 오후 7시에 우리 집에서 해! 케이크는 내가 살게 ㅎㅎ", "recipient": "언니", "formality": "polite"}, "must_keep": ["12월 27일", "오후 7시"], "must_not_contain": ["ㅎㅎ", "살게"]}
+{"id": "rw54", "input": {"draft": "교육 신청자는 총 38명이고 장소는 본관 2층 세미나실이야. 오후 1시 시작해.", "recipient": "고객사 담당자", "formality": "formal"}, "must_keep": ["38명", "2층", "오후 1시"], "must_not_contain": ["세미나실이야.", "시작해."]}
+{"id": "rw55", "input": {"draft": "헬스장 같이 다니자! 3개월에 270,000원인데 둘이면 10% 할인이래.", "recipient": "친구", "formality": "casual"}, "must_keep": ["3개월", "270,000원", "10%"], "must_not_contain": ["습니다", "안녕하십니까"]}
+{"id": "rw58", "input": {"draft": "입금 확인됐어. 주문번호 \"B-3307\" 상품은 내일 오전 중에 출고할게.", "recipient": "고객", "formality": "formal"}, "must_keep": ["B-3307"], "must_not_contain": ["확인됐어.", "출고할게."]}

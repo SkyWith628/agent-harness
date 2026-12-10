@@ -12,6 +12,9 @@ dependencies = [
 [project.optional-dependencies]
 sqlite = ["langgraph-checkpoint-sqlite>=3.1,<4"]
 postgres = ["langgraph-checkpoint-postgres>=3.2,<4"]
+claude = [
+    "anthropic>=2.16.0",
+]
 
 [project.scripts]
 harness = "harness.eval.cli:main"
@@ -23,6 +26,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "langgraph-checkpoint-sqlite>=3.1,<4",
+    "anthropic>=2.16.0",
 ]
 
 [build-system]
